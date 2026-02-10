@@ -1,0 +1,24 @@
+{
+  "name": "honeycomb",
+  "version": "1.0.0",
+  "description": "Hexagonal grid note-taking app with dark mode and always-on-top",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "notes",
+    "sticky-notes",
+    "hexagon",
+    "honeycomb",
+    "electron"
+  ],
+  "author": "Thariq",
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^28.0.0"
+  },
+  "devDependencies": {
+    "electron-reload": "^2.0.0-alpha.1"
+  }
+}

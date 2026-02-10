@@ -1,0 +1,197 @@
+/* ============================================================================
+   HEXAGON GRID MODULE - CSS
+   ============================================================================
+   Styling for the background honeycomb grid.
+   Works with hexagon-grid.js to create a visual grid surface.
+   
+   This file should remain independent of note styling - it only handles
+   the background grid appearance.
+   ============================================================================ */
+
+/* ============================================================================
+   CSS VARIABLES - Grid Configuration
+   ============================================================================ */
+
+:root {
+    /* MASTER CONTROL - Change this to scale the entire grid */
+    --hex-size-unitless: 110;
+    
+    /* DERIVED VARIABLES - Automatically calculated from hex-size */
+    --hex-size: calc(var(--hex-size-unitless) * 1px);
+    --gap-ratio: calc(10 * var(--hex-size-unitless) / 200 * 1px);
+    
+    /* HEXAGON DIMENSIONS */
+    /* Perfect hexagon ratio: height = width × 1.1547 (which is 2/√3) */
+    --grid-hexagon-wrap-width: var(--hex-size);
+    --grid-hexagon-wrap-height: calc(var(--hex-size) * 1.1547);
+    --grid-hexagon-slot-width: calc(var(--hex-size) - 10px);
+    --grid-hexagon-slot-height: calc((var(--hex-size) - 10px) * 1.1547);
+
+    /* COLORS - Honey-themed palette (Light Mode) */
+    --honey-border: #5c3d2e;        /* Dark brown border around each hex */
+    --honey-base: #f5a742;          /* Rich orange-gold fill */
+    --honey-light: #ffb85f;         /* Light peachy gold */
+    --honey-lighter: #ffc878;       /* Very light highlight */
+    --honeycomb-bg: #f7e2bf;        /* Warm off-white background */
+}
+
+/* ============================================================================
+   DARK MODE - Grid Colors
+   ============================================================================ */
+
+:root.dark-mode {
+    /* Dark mode background */
+    --honeycomb-bg: #1a1a1a;        /* Near black */
+    
+    /* Darkened honey colors */
+    --honey-border: #3d2a1f;        /* Darker brown border */
+    --honey-base: #d4a829;          /* Muted gold */
+    --honey-light: #c99625;         /* Darker peachy gold */
+    --honey-lighter: #b88520;       /* Darker highlight */
+}
+
+/* ============================================================================
+   BACKGROUND GRID CONTAINER
+   ============================================================================ */
+
+#hex-background {
+    position: fixed;
+    top: -10px;
+    left: 5px;
+    width: 100%;
+    height: 100%;
+    z-index: 0;                     /* Behind everything else */
+    pointer-events: none;           /* Grid is visual only, not interactive */
+    overflow: hidden;
+    background: var(--honeycomb-bg);
+}
+
+/* ============================================================================
+   HEXAGON STRUCTURE
+   
+   Each grid hexagon has 3 nested divs:
+   
+   .hexagon-shadow (outermost)
+   └── .hexagon-wrap (border layer, dark brown)
+       └── .hexagon-slot (inner fill, honey-colored with gradients)
+   
+   Why this structure?
+   - Shadow: Container for positioning
+   - Wrap: Creates the dark border effect via background color
+   - Slot: Smaller hexagon inside creates "border" appearance
+   ============================================================================ */
+
+/* Hexagon Shadow - Positioning container */
+.hexagon-shadow {
+    position: absolute;
+    width: var(--grid-hexagon-wrap-width);
+    height: var(--grid-hexagon-wrap-height);
+    display: flex;
+}
+
+/* Hexagon Wrap - Border layer (dark brown) */
+.hexagon-wrap {
+    position: absolute;
+    width: var(--grid-hexagon-wrap-width);
+    height: var(--grid-hexagon-wrap-height);
+    
+    /* Hexagon clip-path: creates the 6-sided shape
+       Points defined clockwise from top-center:
+       - 50% 0%    = top center
+       - 100% 25%  = upper right
+       - 100% 75%  = lower right
+       - 50% 100%  = bottom center
+       - 0% 75%    = lower left
+       - 0% 25%    = upper left
+    */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: var(--honey-border);
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    /* Drop shadow for depth */
+    filter: drop-shadow(2px 3px 6px rgba(0, 0, 0, 0.25));
+}
+
+/* Hexagon Slot - Inner fill with gradients */
+.hexagon-slot {
+    width: var(--grid-hexagon-slot-width);
+    height: var(--grid-hexagon-slot-height);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    /* Multi-layer gradient for subtle depth
+       Technique: Stack radial gradients to create soft shadows in corners
+       and a gentle center-to-edge color shift */
+    background: 
+        /* Subtle corner shadows (top corners) */
+        radial-gradient(
+            circle at 25% 20%,
+            rgba(0, 0, 0, 0.08) 0%,
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 75% 20%,
+            rgba(0, 0, 0, 0.08) 0%,
+            transparent 40%
+        ),
+        /* Subtle corner shadows (bottom corners) */
+        radial-gradient(
+            circle at 25% 80%,
+            rgba(0, 0, 0, 0.08) 0%,
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 75% 80%,
+            rgba(0, 0, 0, 0.08) 0%,
+            transparent 40%
+        ),
+        /* Main gradient: lighter in center, darker at edges */
+        radial-gradient(
+            ellipse at center,
+            var(--honey-lighter) 35%,
+            var(--honey-base) 100%
+        );
+    
+    transition: all 0.2s ease;
+}
+
+/* Drop Target - Highlighted slot during drag-and-drop */
+.hexagon-slot.drop-target {
+    /* Brighter, pulsing animation to show where note will land */
+    background: 
+        radial-gradient(
+            ellipse at center,
+            var(--honey-lighter) 0%,
+            var(--honey-light) 100%
+        );
+    
+    animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+}
+
+/* ============================================================================
+   NOTES ABOUT THIS APPROACH
+   ============================================================================
+   
+   1. The grid is purely visual - it creates the "surface with slots" feeling
+   2. Actual note positioning is handled in renderer.js
+   3. Notes align with grid slots but are separate DOM elements
+   4. This separation keeps the grid module reusable and independent
+   
+   ============================================================================ */
