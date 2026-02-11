@@ -144,8 +144,8 @@ body {
 
 .note {
     position: absolute;
-    width: 99px;               /* Matches current working alignment */
-    height: 114.31px;           /* height = width × 1.1547 */
+    width: 100px;               /* Matches current working alignment */
+    height: 115.47px;           /* height = width × 1.1547 */
     pointer-events: auto;       /* Notes are clickable */
     cursor: move;
     z-index: 20;
@@ -318,6 +318,97 @@ body {
     color: rgba(0, 0, 0, 0.3);
     text-align: center;
     pointer-events: none;
+}
+
+/* ============================================================================
+   FOCUS MODE - Expanded note view for comfortable reading/editing
+   ============================================================================ */
+
+/* Backdrop that sits behind focused note and blurs everything */
+.focus-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    
+    /* Blur everything behind this div */
+    backdrop-filter: blur(6px) brightness(0.4);
+    -webkit-backdrop-filter: blur(6px) brightness(0.4);
+    
+    z-index: 500;                    /* Above grid, below focused note */
+    animation: backdropFadeIn 0.3s ease;
+}
+
+@keyframes backdropFadeIn {
+    from {
+        backdrop-filter: blur(0px) brightness(1);
+        -webkit-backdrop-filter: blur(0px) brightness(1);
+    }
+    to {
+        backdrop-filter: blur(6px) brightness(0.4);
+        -webkit-backdrop-filter: blur(6px) brightness(0.4);
+    }
+}
+
+/* Focused note - expanded and centered */
+.note.focused {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    
+    /* Scale up to 3x size */
+    width: 300px !important;
+    height: 346.41px !important;  /* 300 × 1.1547 */
+    
+    /* Center transform */
+    transform: translate(-50%, -50%) scale(1);
+    
+    z-index: 1000;               /* Above backdrop */
+    cursor: default !important;
+    
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: focusIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes focusIn {
+    from {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Focused note - larger text for readability */
+.note.focused .note-title {
+    height: 40px;
+    font-size: 18px;
+    padding: 5px;
+}
+
+.note.focused .note-text {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 5px;
+}
+
+/* Focused note - larger delete button */
+.note.focused .delete-btn {
+    display: none;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    opacity: 1;                  /* Always visible in focus mode */
+    top: 12px;
+    right: 12px;
+}
+
+/* Prevent hover effects while focused */
+.note.focused:hover .note-hex {
+    transform: none;
 }
 
 /* ============================================================================

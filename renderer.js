@@ -44,8 +44,8 @@ const HEXAGONAL_PATTERN = [
 // - Negative OFFSET_Y = move notes UP
 // ============================================================================
 
-const OFFSET_X = 10.49;  // Fine-tune horizontal alignment
-const OFFSET_Y = -54;  // Fine-tune vertical alignment
+const OFFSET_X = 8;   // Adjusted for centered hex-background (10.49 - 5)
+const OFFSET_Y = -58;    // Adjusted for centered hex-background (-54 + 10)
 
 // ============================================================================
 // DATA STRUCTURES
@@ -292,6 +292,12 @@ function setupNoteEventListeners(noteDiv, note) {
     
     // Drag and drop
     makeDraggable(noteDiv, note);
+    
+    // Focus mode (double-click to expand)
+    initializeFocusMode(noteDiv);
+    
+    // Store note ID as data attribute for focus mode
+    noteDiv.dataset.noteId = note.id;
 }
 
 // ============================================================================
@@ -706,6 +712,118 @@ function updateDebugGrid() {
     if (debugMode) {
         showDebugGrid();
     }
+}
+
+// ============================================================================
+// FOCUS MODE - Expand note for comfortable reading/editing
+// ============================================================================
+
+let focusedNote = null;        // Currently focused note element
+let focusBackdrop = null;      // Backdrop div that blurs background
+let originalParent = null;     // Original parent to return note to
+let originalNextSibling = null; // Original position in DOM
+
+/**
+ * Enter focus mode for a note
+ * Expands the note to center of screen for easier reading/editing
+ * Creates a backdrop that blurs everything behind the focused note
+ * 
+ * @param {HTMLElement} noteElement - The note element to focus
+ */
+function enterFocusMode(noteElement) {
+    if (focusedNote) return; // Already in focus mode
+    
+    focusedNote = noteElement;
+    
+    // Store original position in DOM
+    originalParent = noteElement.parentNode;
+    originalNextSibling = noteElement.nextSibling;
+    
+    // Create backdrop div (sits behind focused note, above everything else)
+    focusBackdrop = document.createElement('div');
+    focusBackdrop.className = 'focus-backdrop';
+    document.body.appendChild(focusBackdrop);
+    
+    // Move note out of notes-container and make it a direct child of body
+    // This prevents it from being affected by backdrop-filter
+    document.body.appendChild(noteElement);
+    
+    // Add focused class to note (will scale and center it via CSS)
+    noteElement.classList.add('focused');
+    
+    // Disable dragging while focused
+    noteElement.style.cursor = 'default';
+    
+    // ESC key to exit focus mode
+    document.addEventListener('keydown', handleFocusEscape);
+    
+    // Click backdrop to exit
+    focusBackdrop.addEventListener('click', exitFocusMode);
+    
+    console.log('Entered focus mode for note:', noteElement.dataset.noteId);
+}
+
+/**
+ * Exit focus mode and return note to grid
+ */
+function exitFocusMode() {
+    if (!focusedNote) return;
+    
+    // Remove focused class
+    focusedNote.classList.remove('focused');
+    focusedNote.style.cursor = 'move';
+    
+    // Return note to its original position in DOM
+    if (originalParent) {
+        if (originalNextSibling) {
+            originalParent.insertBefore(focusedNote, originalNextSibling);
+        } else {
+            originalParent.appendChild(focusedNote);
+        }
+    }
+    
+    // Remove backdrop
+    if (focusBackdrop) {
+        focusBackdrop.remove();
+        focusBackdrop = null;
+    }
+    
+    // Remove event listeners
+    document.removeEventListener('keydown', handleFocusEscape);
+    
+    console.log('Exited focus mode');
+    focusedNote = null;
+    originalParent = null;
+    originalNextSibling = null;
+}
+
+/**
+ * Handle ESC key to exit focus mode
+ */
+function handleFocusEscape(e) {
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        exitFocusMode();
+    }
+}
+
+/**
+ * Initialize focus mode for a note element
+ * Adds double-click listener to enter focus mode
+ * 
+ * @param {HTMLElement} noteElement - The note element to enable focus on
+ */
+function initializeFocusMode(noteElement) {
+    noteElement.addEventListener('dblclick', (e) => {
+        // Don't trigger if clicking on delete button or textareas
+        if (e.target.classList.contains('delete-btn') ||
+            e.target.classList.contains('note-title') ||
+            e.target.classList.contains('note-text')) {
+            return;
+        }
+        
+        enterFocusMode(noteElement);
+    });
 }
 
 // ============================================================================
